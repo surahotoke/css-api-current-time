@@ -1,0 +1,74 @@
+html {
+  overflow: auto;
+  animation: time 999999s linear;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  animation: decode-w, decode-h;
+  animation-timing-function: linear;
+  animation-timeline: scroll(self x), scroll(self);
+  animation-range: -1px;
+  --data-w: --decode(w);
+  --data-h: --decode(h);
+  --init-time: var(--data-w);
+  --time: calc(var(--init-time) + var(--time-shift));
+}
+body::before {
+  font-size: 0;
+  display: inline flow-root;
+  padding: 50vh 50vw;
+}
+body::after {
+  position: fixed;
+  top: 0;
+  white-space: pre;
+  counter-reset:
+    data-w var(--data-w) data-h var(--data-h)
+    hour --get-time(h) minute --get-time(m) second --get-time(s);
+  content:
+    'data-w: ' counter(data-w) '\A'
+    'data-h: ' counter(data-h) '\A'
+    counter(hour, decimal-leading-zero) ':'
+    counter(minute, decimal-leading-zero) ':'
+    counter(second, decimal-leading-zero);
+}
+@function --decode(--s type(w | h)) returns <integer> {
+  result: if(
+    style(--s: w): round(down, 1 / var(--_decode-w) - 1);
+    style(--s: h): round(down, 1 / var(--_decode-h) - 1);
+  );
+}
+@function --get-time(--t type(h | m | s)) returns <integer> {
+  result: if(
+    style(--t: h): mod(round(down, var(--time) / 3600), 24);
+    style(--t: m): mod(round(down, var(--time) / 60), 60);
+    style(--t: s): mod(var(--time), 60);
+  );
+}
+@keyframes time {
+  to { --time-shift: 999999 }
+}
+@keyframes decode-w {
+  from { --_decode-w: 0 }
+  to { --_decode-w: 1 }
+}
+@keyframes decode-h {
+  from { --_decode-h: 0 }
+  to { --_decode-h: 1 }
+}
+@property --time-shift {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+@property --_decode-w {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+@property --_decode-h {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
